@@ -1,0 +1,15 @@
+mode: Fsync
+path: bench.wal, n: 10000, size: 100, batch: 10
+p50 per call: 4.023 ms
+p50 per record: 0.402 ms
+p95 per call: 4.503 ms
+p95 per record: 0.450 ms
+p99 per call: 7.079 ms
+p99 per record: 0.708 ms
+corrected p99: 7.043 ms (2 omitted samples)
+throughput (calls * batch / wall time): 2432.001
+total calls: 1000
+total records: 10000
+total omitted samples: 2
+total durations recorded: 1000
+total corrected durations recorded: 1002
