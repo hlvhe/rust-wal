@@ -1,11 +1,23 @@
 # Least-squares fit T(k) = a + b * k per run, p50 per call (ms) from
 # results/wal-k*.txt. Run: python3 -I scripts/fit_batch_cost.py
+# k: records per call. a: fixed cost of one call. b: cost of each record.
+import re
+import sys
+from pathlib import Path
+
 KS = [1, 10, 100]
-RUNS = [
-    [3.648, 3.785, 4.218],  # run 1
-    [3.688, 4.023, 4.154],  # run 2
-    [3.692, 3.841, 4.210],  # run 3
-]
+# An optional argument selects another folder of result files.
+RESULTS = (Path(sys.argv[1]) if len(sys.argv) > 1
+           else Path(__file__).resolve().parent.parent / "results")
+
+
+def p50(k, run):
+    # Exactly one file per (k, run): two dates would mix measurements.
+    [path] = RESULTS.glob(f"wal-k{k}-run{run}-*.txt")
+    match = re.search(r"^p50 per call: ([\d.]+) ms", path.read_text(), re.M)
+    if match is None:
+        sys.exit(f"{path}: no 'p50 per call' line, run the benchmark again")
+    return float(match[1])
 
 
 def fit(ks, ts):
@@ -24,7 +36,8 @@ def residuals(ks, ts, a, b):
 
 def main():
     fits = []
-    for i, ts in enumerate(RUNS, 1):
+    for i in (1, 2, 3):
+        ts = [p50(k, i) for k in KS]
         a, b = fit(KS, ts)
         res = residuals(KS, ts, a, b)
         fits.append((a, b))
